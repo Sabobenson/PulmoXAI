@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Results{% endblock %}
+
+{% block content %}
+<div id="resultContent" style="padding: 2rem;"></div>
+<script>
+    const result = JSON.parse(localStorage.getItem('predictionResult'));
+    if (!result) window.location.href = '/upload';
+    const isEdema = result.diagnosis === 'PULMONARY EDEMA';
+    const bgColor = isEdema ? 'linear-gradient(135deg, #e53e3e, #c53030)' : 'linear-gradient(135deg, #48bb78, #2f855a)';
+    document.getElementById('resultContent').innerHTML = `
+        <div style="max-width: 800px; margin: 0 auto;">
+            <div style="background: ${bgColor}; color: white; padding: 2rem; border-radius: 20px; text-align: center; margin-bottom: 1.5rem;">
+                <h1 style="font-size: 2rem;">${isEdema ? '🩺' : '✅'} ${result.diagnosis}</h1>
+                <div style="background: rgba(255,255,255,0.3); border-radius: 10px; height: 20px; margin: 1rem 0;"><div style="background: white; width: ${result.confidence}%; height: 100%; border-radius: 10px;"></div></div>
+                <p style="font-size: 2rem; font-weight: bold;">${result.confidence}% Confidence</p>
+                <p>Risk Level: <strong>${result.risk_level} RISK</strong></p>
+                <p>${result.message}</p>
+            </div>
+            <div style="background: white; border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                <h3>📊 Patient Information</h3>
+                <p><strong>ID:</strong> ${result.patient_id}</p>
+                <p><strong>Age:</strong> ${result.patient_age}</p>
+                <p><strong>Gender:</strong> ${result.patient_gender}</p>
+            </div>
+            <div style="background: white; border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div><h4>Original X-Ray</h4><img src="${result.image_path}" style="width: 100%; border-radius: 10px;"></div>
+                    <div><h4>AI Heatmap</h4><img src="${result.heatmap_path}" style="width: 100%; border-radius: 10px;"><p style="font-size: 0.8rem;">High attention</p></div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="/explain" class="btn btn-primary">🧠 View Explainable AI</a>
+                <a href="/report" class="btn btn-primary">📄 Generate Report</a>
+                <a href="/upload" style="background: #2d3748; color: white; padding: 12px 28px; border-radius: 50px; text-decoration: none;">📤 New Analysis</a>
+            </div>
+        </div>
+    `;
+</script>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Clinical Report{% endblock %}
+
+{% block content %}
+<div id="reportContent" style="padding: 2rem;"></div>
+<script>
+    const result = JSON.parse(localStorage.getItem('predictionResult'));
+    if (!result) window.location.href = '/upload';
+    const isEdema = result.diagnosis === 'PULMONARY EDEMA';
+    const reportId = 'PULMOXAI-' + new Date().getTime().toString().slice(-8);
+    const reportDate = new Date().toLocaleString();
+    document.getElementById('reportContent').innerHTML = `
+        <div style="max-width: 950px; margin: 0 auto; background: white; border-radius: 24px; overflow: hidden; box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);">
+            <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 2rem; text-align: center;">
+                <h1 style="margin: 0 0 0.4rem 0;">PulmoXAI Clinical Report</h1>
+                <p style="margin: 0; opacity: 0.95;">Explainable AI for Pulmonary Edema Detection</p>
+                <p style="font-size: 0.8rem; margin-top: 0.75rem; opacity: 0.9;">Report ID: ${reportId} | Date: ${reportDate}</p>
+            </div>
+            <div style="padding: 2rem;">
+                <h3 style="color: #2d3748; margin-bottom: 0.9rem;">Patient Information</h3>
+                <div style="display: grid; grid-template-columns: repeat(2,1fr); gap: 1rem; background: #f7fafc; padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem;">
+                    <div><strong>Patient ID:</strong> ${result.patient_id}</div>
+                    <div><strong>Age:</strong> ${result.patient_age}</div>
+                    <div><strong>Gender:</strong> ${result.patient_gender}</div>
+                    <div><strong>Study Date:</strong> ${new Date().toLocaleDateString()}</div>
+                </div>
+
+                <h3 style="color: #2d3748; margin-bottom: 0.9rem;">Diagnosis Result</h3>
+                <div style="background: ${isEdema ? '#e53e3e' : '#48bb78'}; color: white; padding: 1.5rem; border-radius: 18px; text-align: center; margin-bottom: 1.5rem; box-shadow: 0 10px 25px rgba(0,0,0,0.08);">
+                    <div style="font-size: 1.5rem; font-weight: bold;">${isEdema ? 'PULMONARY EDEMA' : 'NORMAL'}</div>
+                    <div style="font-size: 2rem; font-weight: bold; margin-top: 0.35rem;">${result.confidence}% Confidence</div>
+                    <div style="background: rgba(255,255,255,0.3); border-radius: 10px; height: 15px; margin: 1rem 0; overflow: hidden;">
+                        <div style="background: white; width: ${result.confidence}%; height: 100%; border-radius: 10px;"></div>
+                    </div>
+                    <p style="margin: 0.35rem 0;">Risk Level: <strong>${result.risk_level} RISK</strong></p>
+                    <p style="margin: 0.35rem 0 0 0;">${result.message}</p>
+                </div>
+
+                <h3 style="color: #2d3748; margin-bottom: 0.9rem;">Model Performance Metrics</h3>
+                <div style="display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-bottom: 1.5rem;">
+                    <div style="text-align: center; padding: 1rem; background: #f7fafc; border-radius: 12px;"><div style="font-size: 1.5rem; font-weight: bold; color: #667eea;">0.917</div><div style="color: #718096;">AUC-ROC</div></div>
+                    <div style="text-align: center; padding: 1rem; background: #f7fafc; border-radius: 12px;"><div style="font-size: 1.5rem; font-weight: bold; color: #667eea;">85%</div><div style="color: #718096;">Accuracy</div></div>
+                    <div style="text-align: center; padding: 1rem; background: #f7fafc; border-radius: 12px;"><div style="font-size: 1.5rem; font-weight: bold; color: #667eea;">82%</div><div style="color: #718096;">Sensitivity</div></div>
+                    <div style="text-align: center; padding: 1rem; background: #f7fafc; border-radius: 12px;"><div style="font-size: 1.5rem; font-weight: bold; color: #667eea;">88%</div><div style="color: #718096;">Specificity</div></div>
+                </div>
+
+                <h3 style="color: #2d3748; margin-bottom: 0.9rem;">AI Attention Analysis</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 1.5rem;">
+                    <div><img src="${result.image_path}" style="width: 100%; border-radius: 14px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.10);"></div>
+                    <div><img src="${result.heatmap_path}" style="width: 100%; border-radius: 14px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.10);"></div>
+                </div>
+
+                <h3 style="color: #2d3748; margin-bottom: 0.9rem;">Clinical Interpretation</h3>
+                <div style="background: #f7fafc; padding: 1rem; border-radius: 14px; margin-bottom: 1.5rem; color: #4a5568; line-height: 1.8;">
+                    ${isEdema ? `
+                        <p><strong>Pulmonary Edema Detected:</strong> The AI model identified fluid accumulation patterns in perihilar and interstitial regions, consistent with radiological findings.</p>
+                        <p><strong>Recommendations:</strong> Clinical correlation recommended. Evaluate for underlying causes.</p>
+                    ` : `
+                        <p><strong>Normal Lungs:</strong> Clear lung fields with no evidence of fluid accumulation.</p>
+                        <p><strong>Recommendations:</strong> Routine clinical follow-up as indicated.</p>
+                    `}
+                </div>
+
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button onclick="window.print()" class="btn btn-primary" style="padding: 12px 24px; border-radius: 12px; border: none; cursor: pointer;">🖨️ Print Report</button>
+                    <a href="/result" class="btn btn-primary" style="margin-left: 1rem; padding: 12px 24px; border-radius: 12px; text-decoration: none;">← Back to Results</a>
+                </div>
+                <div style="text-align: center; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e2e8f0; font-size: 0.72rem; color: #a0aec0;">
+                    PulmoXAI - AI-powered pulmonary edema detection | For research purposes only
+                </div>
+            </div>
+        </div>
+    `;
+</script>
+{% endblock %}

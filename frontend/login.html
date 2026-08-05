@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | PulmoXAI</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+        }
+        .login-wrapper {
+            display: flex;
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+        .login-illustration {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+        .login-form {
+            flex: 1;
+            padding: 3rem;
+        }
+        .login-form h1 { font-size: 2rem; color: #2d3748; margin-bottom: 0.5rem; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        .form-group input { width: 100%; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 1rem; }
+        .form-group input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
+        .login-btn { 
+            width: 100%; 
+            padding: 14px; 
+            background: linear-gradient(135deg, #667eea, #764ba2); 
+            color: white; 
+            border: none; 
+            border-radius: 12px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            font-size: 1rem;
+            transition: transform 0.2s;
+        }
+        .login-btn:hover { transform: translateY(-2px); }
+        .register-link { text-align: center; margin-top: 1.5rem; }
+        .register-link a { color: #667eea; text-decoration: none; }
+        .register-link a:hover { text-decoration: underline; }
+        .error-message {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        @media (max-width: 768px) { .login-wrapper { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-wrapper">
+            <div class="login-illustration">
+                <div style="font-size: 4rem;">🫁</div>
+                <h2>PulmoXAI</h2>
+                <p>Explainable AI for Pulmonary Edema Detection</p>
+                <img src="/static/assets/xray_sample.png" alt="Chest X-ray" style="max-width: 200px; height: auto; margin: 2rem 0; border-radius: 10px;">
+            </div>
+            <div class="login-form">
+                <h1>Welcome Back</h1>
+                <p class="subtitle" style="color: #718096; margin-bottom: 2rem;">Login to continue</p>
+                <div id="errorMessage" class="error-message"></div>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" placeholder="doctor@gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="password" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="login-btn">Login</button>
+                </form>
+                <div class="register-link">Don't have an account? <a href="/register">Create Account</a></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMessage');
+            
+            // Hide any previous error
+            errorDiv.style.display = 'none';
+            
+            try {
+                // ============================================
+                // 🔧 HAPA NDIO MABADILIKO - FIXED URL
+                // ============================================
+                const API_URL = '/api/login';
+                console.log('📤 Sending login request to:', API_URL);
+                
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                console.log('📥 Response status:', response.status);
+                const result = await response.json().catch(() => ({ success: false, error: 'Invalid server response' }));
+                console.log('📊 Result:', result);
+                
+                if (!response.ok) {
+                    throw new Error(result.error || 'Login failed');
+                }
+                
+                // Save user data
+                localStorage.setItem('pulmoxai_user', JSON.stringify({ 
+                    ...result.user, 
+                    loggedIn: true 
+                }));
+                
+                // Redirect to dashboard
+                window.location.href = '/dashboard';
+                
+            } catch (error) {
+                console.error('❌ Error:', error);
+                errorDiv.textContent = error.message || 'Invalid credentials. Please try again.';
+                errorDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Upload X-Ray{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto; padding: 2rem;">
+    <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 2rem; border-radius: 24px; margin-bottom: 1.5rem; box-shadow: 0 20px 45px rgba(102, 126, 234, 0.22);">
+        <h1 style="margin: 0; font-size: clamp(1.8rem, 3vw, 2.3rem);">Upload Chest X-Ray</h1>
+        <p style="margin-top: 0.5rem; opacity: 0.95;">Start an AI-powered pulmonary edema analysis with a single image upload.</p>
+    </div>
+
+    <div style="background: white; border-radius: 24px; padding: 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.08);">
+        <div id="dropZone" style="background: #f7fafc; border: 3px dashed #cbd5e0; border-radius: 20px; padding: 3rem; text-align: center; cursor: pointer; transition: all 0.2s ease;">
+            <div style="font-size: 4rem;">📁</div>
+            <p style="font-size: 1rem; color: #4a5568; margin-top: 0.75rem; font-weight: 600;">Drag & drop chest X-ray here</p>
+            <p style="color: #a0aec0; margin-top: 0.25rem;">or click to browse</p>
+            <input type="file" id="fileInput" accept="image/*" style="display: none;">
+        </div>
+
+        <div id="previewContainer" style="display: none; margin-top: 22px; text-align: center;">
+            <img id="previewImage" style="max-width: 100%; border-radius: 16px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);">
+        </div>
+
+        <div style="margin-top: 22px;">
+            <input type="text" id="patientId" placeholder="Patient ID (optional)" style="width: 100%; padding: 12px 14px; margin: 10px 0; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 0.95rem;">
+            <input type="number" id="patientAge" placeholder="Age (optional)" style="width: 100%; padding: 12px 14px; margin: 10px 0; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 0.95rem;">
+            <select id="patientGender" style="width: 100%; padding: 12px 14px; margin: 10px 0; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 0.95rem;">
+                <option value="">Select Gender</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+            </select>
+        </div>
+
+        <button id="analyzeBtn" style="width: 100%; margin-top: 20px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 14px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 10px 25px rgba(102, 126, 234, 0.22);" disabled>🔍 Analyze Image</button>
+
+        <div id="loadingIndicator" style="display: none; text-align: center; margin-top: 20px;">
+            <div class="spinner" style="width: 44px; height: 44px; border: 4px solid #e2e8f0; border-top-color: #667eea; border-radius: 50%; margin: 0 auto 10px; animation: spin 0.8s linear infinite;"></div>
+            <p style="color: #4a5568; font-weight: 600;">Analyzing with AI...</p>
+        </div>
+
+        <div id="errorMessage" style="display: none; background: #e53e3e; color: white; padding: 12px; border-radius: 10px; margin-top: 20px; font-weight: 600;"></div>
+    </div>
+</div>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const previewContainer = document.getElementById('previewContainer');
+    const previewImage = document.getElementById('previewImage');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    let selectedFile = null;
+
+    dropZone.onclick = () => fileInput.click();
+    dropZone.ondragover = (e) => { e.preventDefault(); dropZone.style.borderColor = '#667eea'; dropZone.style.background = '#eef2ff'; };
+    dropZone.ondragleave = () => { dropZone.style.borderColor = '#cbd5e0'; dropZone.style.background = '#f7fafc'; };
+    dropZone.ondrop = (e) => { e.preventDefault(); dropZone.style.borderColor = '#cbd5e0'; dropZone.style.background = '#f7fafc'; if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); };
+    fileInput.onchange = (e) => { if (e.target.files.length) handleFile(e.target.files[0]); };
+
+    function handleFile(file) {
+        if (!file.type.match('image.*')) {
+            alert('Please upload an image file');
+            return;
+        }
+        selectedFile = file;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            previewImage.src = e.target.result;
+            previewContainer.style.display = 'block';
+            analyzeBtn.disabled = false;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    analyzeBtn.onclick = async () => {
+        if (!selectedFile) return;
+
+        analyzeBtn.disabled = true;
+        document.getElementById('loadingIndicator').style.display = 'block';
+        document.getElementById('errorMessage').style.display = 'none';
+
+        const formData = new FormData();
+        formData.append('image', selectedFile);
+        formData.append('patient_id', document.getElementById('patientId').value);
+        formData.append('patient_age', document.getElementById('patientAge').value);
+        formData.append('patient_gender', document.getElementById('patientGender').value);
+
+        try {
+            const API_URL = '/api/predict';
+            console.log('📤 Sending request to:', API_URL);
+            console.log('📊 Form data:', {
+                patient_id: document.getElementById('patientId').value,
+                patient_age: document.getElementById('patientAge').value,
+                patient_gender: document.getElementById('patientGender').value,
+                image: selectedFile.name
+            });
+
+            const response = await fetch(API_URL, { method: 'POST', body: formData });
+            console.log('📥 Response status:', response.status);
+            const result = await response.json().catch(() => ({ success: false, error: 'Invalid server response' }));
+            console.log('📊 Result:', result);
+
+            if (!response.ok) throw new Error(result.error || 'Prediction request failed');
+
+            if (result.success) {
+                let analyses = JSON.parse(localStorage.getItem('pulmoxai_analyses') || '[]');
+                analyses.push({
+                    date: new Date().toISOString(),
+                    patientId: result.patient_id,
+                    diagnosis: result.diagnosis,
+                    confidence: result.confidence,
+                    image_path: result.image_path
+                });
+                localStorage.setItem('pulmoxai_analyses', JSON.stringify(analyses.slice(-50)));
+                localStorage.setItem('predictionResult', JSON.stringify(result));
+                window.location.href = '/result';
+            } else {
+                throw new Error(result.error || 'Prediction failed');
+            }
+        } catch (error) {
+            console.error('❌ Error:', error);
+            document.getElementById('errorMessage').innerText = 'Error: ' + error.message;
+            document.getElementById('errorMessage').style.display = 'block';
+            analyzeBtn.disabled = false;
+        } finally {
+            document.getElementById('loadingIndicator').style.display = 'none';
+        }
+    };
+</script>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem; max-width: 1200px; margin: 0 auto;">
+    <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 2rem; border-radius: 24px; margin-bottom: 2rem; box-shadow: 0 20px 45px rgba(102, 126, 234, 0.22);">
+        <h1 id="welcomeMessage" style="font-size: clamp(1.8rem, 3vw, 2.3rem); margin-bottom: 0.5rem;">Welcome back!</h1>
+        <p style="opacity: 0.95; line-height: 1.7;">AI-powered pulmonary edema detection at your fingertips.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <div style="background: white; padding: 1.5rem; border-radius: 18px; text-align: center; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+            <div style="font-size: 2rem; font-weight: bold; color: #667eea;" id="totalAnalyses">0</div>
+            <div style="color: #718096; margin-top: 0.35rem;">Total Analyses</div>
+        </div>
+        <div style="background: white; padding: 1.5rem; border-radius: 18px; text-align: center; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+            <div style="font-size: 2rem; font-weight: bold; color: #e53e3e;" id="edemaDetected">0</div>
+            <div style="color: #718096; margin-top: 0.35rem;">Edema Detected</div>
+        </div>
+        <div style="background: white; padding: 1.5rem; border-radius: 18px; text-align: center; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+            <div style="font-size: 2rem; font-weight: bold; color: #48bb78;" id="normalDetected">0</div>
+            <div style="color: #718096; margin-top: 0.35rem;">Normal</div>
+        </div>
+        <div style="background: white; padding: 1.5rem; border-radius: 18px; text-align: center; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+            <div style="font-size: 2rem; font-weight: bold; color: #667eea;">85%</div>
+            <div style="color: #718096; margin-top: 0.35rem;">Model Accuracy</div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+        <a href="/upload" style="background: white; padding: 2rem; border-radius: 20px; text-align: center; text-decoration: none; color: inherit; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">📤</div>
+            <h3 style="color: #2d3748; margin-bottom: 0.35rem;">New Analysis</h3>
+            <p style="color: #718096;">Upload chest X-ray for AI diagnosis</p>
+        </a>
+        <a href="/history" style="background: white; padding: 2rem; border-radius: 20px; text-align: center; text-decoration: none; color: inherit; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">📋</div>
+            <h3 style="color: #2d3748; margin-bottom: 0.35rem;">History</h3>
+            <p style="color: #718096;">View past analyses</p>
+        </a>
+        <a href="/about" style="background: white; padding: 2rem; border-radius: 20px; text-align: center; text-decoration: none; color: inherit; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">ℹ️</div>
+            <h3 style="color: #2d3748; margin-bottom: 0.35rem;">About Model</h3>
+            <p style="color: #718096;">Learn about our AI technology</p>
+        </a>
+    </div>
+</div>
+<script>
+    const user = localStorage.getItem('pulmoxai_user') || sessionStorage.getItem('pulmoxai_user');
+    if (user) { try { const ud = JSON.parse(user); document.getElementById('welcomeMessage').textContent = `Welcome back, ${ud.firstName || 'Doctor'}!`; } catch(e) {} }
+
+    function updateDashboardSummary() {
+        const storedAnalyses = localStorage.getItem('pulmoxai_analyses');
+        const sessionStoredAnalyses = sessionStorage.getItem('pulmoxai_analyses');
+        const analyses = JSON.parse(storedAnalyses || sessionStoredAnalyses || '[]');
+
+        document.getElementById('totalAnalyses').textContent = analyses.length;
+        document.getElementById('edemaDetected').textContent = analyses.filter(a => a.diagnosis === 'PULMONARY EDEMA').length;
+        document.getElementById('normalDetected').textContent = analyses.filter(a => a.diagnosis === 'NORMAL').length;
+    }
+
+    updateDashboardSummary();
+    window.addEventListener('storage', (event) => {
+        if (event.key === 'pulmoxai_analyses') {
+            updateDashboardSummary();
+        }
+    });
+    window.addEventListener('pulmoxai-analyses-updated', updateDashboardSummary);
+</script>
+{% endblock %}

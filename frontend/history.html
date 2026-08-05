@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}History{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem; max-width: 1100px; margin: 0 auto;">
+    <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 2rem; border-radius: 24px; margin-bottom: 1.5rem; box-shadow: 0 20px 45px rgba(102, 126, 234, 0.22);">
+        <h1 style="margin: 0 0 0.5rem 0;">Analysis History</h1>
+        <p style="margin: 0; opacity: 0.95;">Review past chest X-ray analyses and revisit the saved outcomes.</p>
+    </div>
+
+    <div style="margin-bottom: 1.5rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+        <input id="historySearch" type="text" placeholder="Search by patient name or ID" style="flex: 1; min-width: 300px; max-width: 420px; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.05);">
+        <button onclick="clearHistory()" style="background: #fc8181; color: white; border: none; padding: 12px 20px; border-radius: 12px; cursor: pointer; font-weight: 700; white-space: nowrap; transition: background 0.3s ease;">🗑️ Clear History</button>
+    </div>
+
+    <div id="historyList"></div>
+</div>
+<script>
+    let historyItems = [];
+
+    async function fetchHistory() {
+        try {
+            const response = await fetch('/static/history.json');
+            historyItems = await response.json();
+        } catch(e) {
+            historyItems = [];
+        }
+    }
+
+    function renderHistory(items) {
+        const container = document.getElementById('historyList');
+        if (!items || items.length === 0) {
+            container.innerHTML = '<div style="text-align: center; padding: 4rem; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);"><p style="font-size: 1.1rem; color: #718096;">📭 No analyses yet</p><a href="/upload" class="btn btn-primary" style="margin-top: 1rem; display: inline-block; padding: 12px 20px; border-radius: 12px; text-decoration: none;">Start Analysis</a></div>';
+            return;
+        }
+        container.innerHTML = items.slice().reverse().map(item => `
+            <div style="background: white; border-radius: 18px; padding: 1rem 1.25rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+                <div>
+                    <div style="color: #718096; font-size: 0.8rem; margin-bottom: 0.35rem;">${new Date(item.date).toLocaleString()}</div>
+                    <div><strong>Patient:</strong> ${item.patientId || 'Unknown'}</div>
+                    <div><strong>Confidence:</strong> ${item.confidence}%</div>
+                </div>
+                <div style="display:flex; align-items:center; gap: 1rem; margin-top: 0.75rem; flex-wrap: wrap;">
+                    <span style="background: ${item.diagnosis === 'PULMONARY EDEMA' ? '#fed7d7' : '#c6f6d5'}; color: ${item.diagnosis === 'PULMONARY EDEMA' ? '#c53030' : '#276749'}; padding: 6px 14px; border-radius: 20px; font-weight: 700; white-space: nowrap;">${item.diagnosis}</span>
+                    <button onclick="viewResult('${item.image_path}', '${item.diagnosis}', ${item.confidence})" style="background: #667eea; color: white; border: none; padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 600;">View</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function filterHistory() {
+        const query = document.getElementById('historySearch').value.trim().toLowerCase();
+        if (!query) {
+            renderHistory(historyItems);
+            return;
+        }
+        const filtered = historyItems.filter(item => {
+            const patientId = item.patientId ? item.patientId.toLowerCase() : '';
+            return patientId.includes(query);
+        });
+        renderHistory(filtered);
+    }
+
+    function viewResult(imagePath, diagnosis, confidence) {
+        localStorage.setItem('predictionResult', JSON.stringify({ diagnosis: diagnosis, confidence: confidence, image_path: imagePath, heatmap_path: '/static/results/heatmap_latest.png', patient_id: 'From History', patient_age: '', patient_gender: '', message: '', risk_level: diagnosis === 'PULMONARY EDEMA' ? 'HIGH' : 'LOW' }));
+        window.location.href = '/result';
+    }
+
+    function clearHistory() {
+        if (confirm('Are you sure you want to clear all history? This action cannot be undone.')) {
+            fetch('/clear_history', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        historyItems = [];
+                        renderHistory(historyItems);
+                        localStorage.setItem('pulmoxai_analyses', '[]');
+                        sessionStorage.setItem('pulmoxai_analyses', '[]');
+                        localStorage.removeItem('predictionResult');
+                        sessionStorage.removeItem('predictionResult');
+                        window.dispatchEvent(new Event('pulmoxai-analyses-updated'));
+                        alert('History cleared successfully');
+                    } else {
+                        alert('Error clearing history');
+                    }
+                })
+                .catch(e => alert('Error clearing history'));
+        }
+    }
+
+    async function initHistoryPage() {
+        await fetchHistory();
+        renderHistory(historyItems);
+        document.getElementById('historySearch').addEventListener('input', filterHistory);
+    }
+
+    initHistoryPage();
+</script>
+{% endblock %}

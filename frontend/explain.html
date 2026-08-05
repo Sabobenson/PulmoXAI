@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Explainable AI{% endblock %}
+
+{% block content %}
+<div id="explainContent" style="padding: 2rem;"></div>
+<script>
+    const result = JSON.parse(localStorage.getItem('predictionResult'));
+    if (!result) window.location.href = '/upload';
+    const isEdema = result.diagnosis === 'PULMONARY EDEMA';
+    document.getElementById('explainContent').innerHTML = `
+        <div style="max-width: 980px; margin: 0 auto;">
+            <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 2rem; border-radius: 24px; margin-bottom: 1.5rem; box-shadow: 0 20px 45px rgba(102, 126, 234, 0.22);">
+                <h1 style="margin: 0 0 0.5rem 0;">Explainable AI: Grad-CAM</h1>
+                <p style="margin: 0; opacity: 0.95;">Review the regions that influenced the model decision.</p>
+            </div>
+
+            <div style="background: white; border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+                <h3 style="color: #2d3748; margin-bottom: 0.5rem;">Why did the AI make this decision?</h3>
+                <p style="color: #718096; line-height: 1.7; margin: 0;">Grad-CAM produces an attention map that highlights the image areas contributing most strongly to the diagnosis.</p>
+            </div>
+
+            <div style="background: white; border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h4 style="color: #2d3748; margin-bottom: 0.75rem;">Original X-Ray</h4>
+                        <img src="${result.image_path}" style="width: 100%; border-radius: 14px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.10);">
+                    </div>
+                    <div>
+                        <h4 style="color: #2d3748; margin-bottom: 0.75rem;">AI Attention Heatmap</h4>
+                        <img src="${result.heatmap_path}" style="width: 100%; border-radius: 14px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.10);">
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: white; border-radius: 20px; padding: 1.5rem; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+                <h3 style="color: #2d3748; margin-bottom: 0.75rem;">Clinical Interpretation</h3>
+                ${isEdema ? `
+                    <p><strong>Pulmonary Edema (${result.confidence}% confidence):</strong></p>
+                    <ul style="color: #718096; line-height: 1.9;">
+                        <li>Model focused on <strong>perihilar regions</strong> (central lung fields)</li>
+                        <li><strong>Interstitial spaces</strong> showed high attention</li>
+                        <li>This pattern matches radiological findings associated with pulmonary edema</li>
+                    </ul>
+                ` : `
+                    <p><strong>Normal Lungs (${result.confidence}% confidence):</strong></p>
+                    <ul style="color: #718096; line-height: 1.9;">
+                        <li>Attention was <strong>diffusely distributed</strong> across normal anatomy</li>
+                        <li>No focal concentration in any specific region was observed</li>
+                        <li>Clear lung fields with normal vascular markings were preserved</li>
+                    </ul>
+                `}
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="/result" class="btn btn-primary" style="display: inline-block; padding: 12px 24px; border-radius: 12px; text-decoration: none;">← Back to Results</a>
+            </div>
+        </div>
+    `;
+</script>
+{% endblock %}

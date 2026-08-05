@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}About{% endblock %}
+
+{% block content %}
+<div style="max-width: 980px; margin: 0 auto; padding: 2rem;">
+    <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 2rem; border-radius: 24px; margin-bottom: 1.5rem; box-shadow: 0 16px 35px rgba(102, 126, 234, 0.2);">
+        <div style="font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.9; margin-bottom: 0.75rem;">PulmoXAI</div>
+        <h1 style="margin-bottom: 0.75rem;">About the System</h1>
+        <p style="line-height: 1.7; max-width: 760px; opacity: 0.95;">
+            PulmoXAI is an explainable AI screening application designed to support rapid review of chest X-ray images for pulmonary edema detection.
+        </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="background: white; border-radius: 20px; padding: 1.5rem; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+            <h3 style="margin-bottom: 0.75rem; color: #2d3748;">What it does</h3>
+            <p style="color: #718096; line-height: 1.7;">
+                The system analyzes a chest X-ray and produces a predicted diagnosis, confidence score, and a visual explanation of model attention.
+            </p>
+        </div>
+
+        <div style="background: white; border-radius: 20px; padding: 1.5rem; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+            <h3 style="margin-bottom: 0.75rem; color: #2d3748;">How it works</h3>
+            <ol style="padding-left: 1.1rem; color: #718096; line-height: 1.9;">
+                <li>Upload a chest X-ray image.</li>
+                <li>The AI model processes the image.</li>
+                <li>Grad-CAM generates an explainable attention map.</li>
+                <li>The result is displayed with diagnosis and confidence.</li>
+            </ol>
+        </div>
+    </div>
+
+    <div style="background: white; border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+        <h3 style="margin-bottom: 0.75rem; color: #2d3748;">Model highlights</h3>
+        <ul style="padding-left: 1.1rem; color: #718096; line-height: 1.9;">
+            <li><strong style="color: #2d3748;">Architecture:</strong> DenseNet121-inspired classification pipeline</li>
+            <li><strong style="color: #2d3748;">Explanation:</strong> Grad-CAM heatmap visualization</li>
+            <li><strong style="color: #2d3748;">Performance:</strong> AUC 91.7%, accuracy 85%</li>
+            <li><strong style="color: #2d3748;">Use case:</strong> Research-oriented pulmonary edema screening support</li>
+        </ul>
+    </div>
+
+    <div style="background: #fff5f5; border: 1px solid #fed7d7; border-radius: 20px; padding: 1.5rem; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+        <h3 style="margin-bottom: 0.75rem; color: #c53030;">Disclaimer</h3>
+        <p style="color: #742a2a; line-height: 1.7;">
+            This application is a research prototype and should not be used as a replacement for physician review, radiology assessment, or institutional clinical judgment.
+        </p>
+    </div>
+</div>
+{% endblock %}

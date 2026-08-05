@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem; max-width: 1200px; margin: 0 auto;">
+    <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 2.5rem; border-radius: 24px; box-shadow: 0 20px 45px rgba(102, 126, 234, 0.22); margin-bottom: 2rem;">
+        <div style="font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.9; margin-bottom: 0.75rem;">PulmoXAI</div>
+        <h1 style="font-size: clamp(2rem, 4vw, 3.25rem); margin-bottom: 0.9rem;">AI-Powered Pulmonary Edema Detection</h1>
+        <p style="font-size: 1.12rem; max-width: 720px; line-height: 1.7; opacity: 0.95; margin-bottom: 1.5rem;">
+            Upload a chest X-ray and receive a fast diagnosis with explainable heatmaps to support clinical review.
+        </p>
+        <a href="/upload" style="display: inline-block; background: white; color: #4c51bf; text-decoration: none; padding: 14px 28px; border-radius: 12px; font-weight: 700; box-shadow: 0 10px 25px rgba(0,0,0,0.14);">Start Diagnosis</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <div style="background: white; padding: 1.8rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">🔬</div>
+            <h3 style="margin-bottom: 0.5rem; color: #2d3748;">AI Model</h3>
+            <p style="color: #718096; line-height: 1.6;">DenseNet121-based framework tuned for pulmonary edema screening.</p>
+        </div>
+        <div style="background: white; padding: 1.8rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">🩺</div>
+            <h3 style="margin-bottom: 0.5rem; color: #2d3748;">Explainable Results</h3>
+            <p style="color: #718096; line-height: 1.6;">Grad-CAM visuals highlight the regions influencing the model decision.</p>
+        </div>
+        <div style="background: white; padding: 1.8rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">⚡</div>
+            <h3 style="margin-bottom: 0.5rem; color: #2d3748;">Fast Workflow</h3>
+            <p style="color: #718096; line-height: 1.6;">Upload, analyze, and view the result in a simple guided interface.</p>
+        </div>
+    </div>
+
+    <div style="background: white; padding: 1.75rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+        <h2 style="margin-bottom: 1rem; color: #2d3748;">How it works</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+            <div style="padding: 1rem; background: #f8fafc; border-radius: 14px;">
+                <div style="font-weight: 700; color: #667eea; margin-bottom: 0.4rem;">1. Upload</div>
+                <p style="color: #718096;">Select a chest X-ray image from your device.</p>
+            </div>
+            <div style="padding: 1rem; background: #f8fafc; border-radius: 14px;">
+                <div style="font-weight: 700; color: #667eea; margin-bottom: 0.4rem;">2. Analyze</div>
+                <p style="color: #718096;">The AI model processes the image in the background.</p>
+            </div>
+            <div style="padding: 1rem; background: #f8fafc; border-radius: 14px;">
+                <div style="font-weight: 700; color: #667eea; margin-bottom: 0.4rem;">3. Review</div>
+                <p style="color: #718096;">Inspect diagnosis, confidence, and heatmap output.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulmoXAI - {% block title %}AI Pulmonary Edema Detection{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+    
+    <div class="sidebar-layout">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">🫁</div>
+                <div class="sidebar-title">PulmoXAI</div>
+                <div class="sidebar-subtitle">Explainable AI for Chest X-rays</div>
+                <div class="sidebar-search">
+                    <input type="text" id="sidebarSearch" placeholder="Search menu..." aria-label="Search sidebar menu">
+                </div>
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-item"><a href="/home" class="nav-link" id="nav-home"><span class="nav-icon">🏠</span><span class="nav-text">Home</span></a></div>
+                <div class="nav-item"><a href="/dashboard" class="nav-link" id="nav-dashboard"><span class="nav-icon">📊</span><span class="nav-text">Dashboard</span></a></div>
+                <div class="nav-item"><a href="/upload" class="nav-link" id="nav-upload"><span class="nav-icon">📤</span><span class="nav-text">New Analysis</span></a></div>
+                <div class="nav-item"><a href="/explain" class="nav-link" id="nav-explain"><span class="nav-icon">🧠</span><span class="nav-text">Grad-CAM</span></a></div>
+                <div class="nav-item"><a href="/report" class="nav-link" id="nav-report"><span class="nav-icon">📄</span><span class="nav-text">Report</span></a></div>
+                <div class="nav-item"><a href="/history" class="nav-link" id="nav-history"><span class="nav-icon">📋</span><span class="nav-text">History</span></a></div>
+                <div class="nav-item"><a href="/about" class="nav-link" id="nav-about"><span class="nav-icon">ℹ️</span><span class="nav-text">About</span></a></div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="user-info-sidebar">
+                    <div class="user-avatar-sidebar" id="sidebarAvatar">👤</div>
+                    <div class="user-details">
+                        <div class="user-name" id="sidebarName">Guest</div>
+                        <div class="user-email" id="sidebarEmail">Not logged in</div>
+                    </div>
+                    <button class="logout-btn-sidebar" onclick="handleLogout()" title="Logout">🚪</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    
+    <script>
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+        
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => { if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open'); });
+        });
+        
+        function loadUserInfo() {
+            const user = localStorage.getItem('pulmoxai_user') || sessionStorage.getItem('pulmoxai_user');
+            if (user) {
+                try {
+                    const userData = JSON.parse(user);
+                    const name = userData.firstName || (userData.email ? userData.email.split('@')[0] : 'Doctor');
+                    document.getElementById('sidebarName').textContent = name;
+                    document.getElementById('sidebarEmail').textContent = userData.email || 'doctor@hospital.com';
+                    document.getElementById('sidebarAvatar').textContent = name.charAt(0).toUpperCase();
+                } catch(e) {}
+            }
+        }
+        
+        function setActiveNav() {
+            const path = window.location.pathname;
+            const map = {'/home':'nav-home','/dashboard':'nav-dashboard','/upload':'nav-upload','/history':'nav-history','/explain':'nav-explain','/report':'nav-report','/about':'nav-about','/':'nav-home'};
+            for (const [p, id] of Object.entries(map)) {
+                if (path === p && document.getElementById(id)) document.getElementById(id).classList.add('active');
+            }
+        }
+        
+        function handleLogout() {
+            localStorage.removeItem('pulmoxai_user'); sessionStorage.removeItem('pulmoxai_user');
+            localStorage.removeItem('predictionResult'); window.location.href = '/login';
+        }
+        
+        window.addEventListener('resize', () => { if (window.innerWidth > 768) document.getElementById('sidebar').classList.remove('open'); });
+        
+        function setupSidebarSearch() {
+            const searchInput = document.getElementById('sidebarSearch');
+            const navItems = Array.from(document.querySelectorAll('.sidebar-nav .nav-item'));
+            if (!searchInput) return;
+            searchInput.addEventListener('input', () => {
+                const query = searchInput.value.trim().toLowerCase();
+                navItems.forEach(item => {
+                    const text = item.textContent.toLowerCase();
+                    item.style.display = text.includes(query) ? 'flex' : 'none';
+                });
+            });
+        }
+        
+        loadUserInfo(); setActiveNav(); setupSidebarSearch();
+    </script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>
